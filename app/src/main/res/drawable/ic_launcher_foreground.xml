@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikona: kostka 3x3 widziana z przodu (108dp, bezpieczna strefa 66dp w środku). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M30,30h15v15h-15z" />
+    <path android:fillColor="#FFD500" android:pathData="M46.5,30h15v15h-15z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M63,30h15v15h-15z" />
+    <path android:fillColor="#009B48" android:pathData="M30,46.5h15v15h-15z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M46.5,46.5h15v15h-15z" />
+    <path android:fillColor="#0046AD" android:pathData="M63,46.5h15v15h-15z" />
+    <path android:fillColor="#B71234" android:pathData="M30,63h15v15h-15z" />
+    <path android:fillColor="#FF5800" android:pathData="M46.5,63h15v15h-15z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M63,63h15v15h-15z" />
+</vector>
