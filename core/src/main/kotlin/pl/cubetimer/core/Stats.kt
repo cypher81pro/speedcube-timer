@@ -46,9 +46,11 @@ data class SessionStats(
     val lines: List<StatLine>,
     /** Ostatnie wyniki – od najnowszego. */
     val lastSolves: List<TimeEntry>,
+    /** Odchylenie standardowe ułożeń bez DNF (w jednostkach statystyk). */
+    val deviation: Long? = null,
 ) {
     companion object {
-        val EMPTY = SessionStats(0, 0, null, null, null, emptyList(), emptyList())
+        val EMPTY = SessionStats(0, 0, null, null, null, emptyList(), emptyList(), null)
     }
 }
 
@@ -151,6 +153,12 @@ object Stats {
         val values = entries.map { valueOf(it, moves) }
         val ok = values.filter { it != DNF_VALUE }
         val meanAll = if (ok.isEmpty()) null else round(ok.average(), moves)
+        val deviation = if (ok.size < 2) null else {
+            val m = ok.average()
+            var acc = 0.0
+            for (v in ok) acc += (v - m) * (v - m)
+            round(kotlin.math.sqrt(acc / (ok.size - 1)), moves)
+        }
         return SessionStats(
             count = entries.size,
             dnfCount = values.size - ok.size,
@@ -159,6 +167,7 @@ object Stats {
             meanAll = meanAll,
             lines = specs.map { StatLine(it, current(values, it, moves), best(values, it, moves)) },
             lastSolves = entries.takeLast(lastCount).reversed(),
+            deviation = deviation,
         )
     }
 }

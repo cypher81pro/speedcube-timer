@@ -45,7 +45,7 @@ private val ALL_SPECS = listOf(
 private class ChartData(val singles: List<Long?>, val avg: List<Long?>, val avgLabel: String)
 
 @Composable
-fun StatsScreen(vm: MainViewModel) {
+fun StatsScreen(vm: MainViewModel, onSettings: () -> Unit) {
     val ev by vm.event.collectAsStateWithLifecycle()
     val entries by vm.entries.collectAsStateWithLifecycle()
     val s by vm.settings.collectAsStateWithLifecycle()
@@ -73,17 +73,14 @@ fun StatsScreen(vm: MainViewModel) {
     val tnum = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum")
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            EventPicker(ev, enabled = true) { vm.selectEvent(it) }
-            Spacer(Modifier.weight(1f))
-            SessionPicker(vm, enabled = true)
-        }
+        HeaderBar(vm, onSettings)
 
         Card(Modifier.fillMaxWidth().padding(12.dp)) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("Podsumowanie", style = MaterialTheme.typography.titleMedium)
                 Text("Ułożeń: ${full.count}   DNF: ${full.dnfCount}", style = tnum)
                 Text("Najlepszy: ${f(full.bestSingle)}   Najgorszy: ${f(full.worstSingle)}", style = tnum)
+                Text("Odchylenie standardowe: ${f(full.deviation)}", style = tnum)
                 Text("Średnia ze wszystkich: ${f(full.meanAll)}", style = tnum)
                 Text(
                     "PB w aplikacji (wszystkie sesje): ${f(best.single)}" +

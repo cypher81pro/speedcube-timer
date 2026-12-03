@@ -14,6 +14,18 @@ enum class RunningDisplay(val label: String) {
     HIDDEN("Ukryty (napis „Układanie”)"),
 }
 
+/** Kolory akcentu do wyboru (pierwszy = domyślny, jak w Cubic Timer). */
+val ACCENTS: List<Pair<String, Long>> = listOf(
+    "Różowy" to 0xFFF0359AL,
+    "Fioletowy" to 0xFF9C6BFFL,
+    "Niebieski" to 0xFF3D9BFFL,
+    "Turkusowy" to 0xFF1FC8C2L,
+    "Zielony" to 0xFF4CD964L,
+    "Żółty" to 0xFFFFC83DL,
+    "Pomarańczowy" to 0xFFFF8A3DL,
+    "Czerwony" to 0xFFFF4D4DL,
+)
+
 enum class ThemeMode(val label: String) { SYSTEM("Jak w systemie"), DARK("Ciemny"), LIGHT("Jasny") }
 
 data class Settings(
@@ -35,7 +47,8 @@ data class Settings(
     val showScrambleImage: Boolean = true,
     val keepScreenOn: Boolean = true,
     val confirmDelete: Boolean = true,
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val themeMode: ThemeMode = ThemeMode.DARK,
+    val accent: Long = ACCENTS.first().second,
     // Statystyki widoczne na ekranie timera
     val shownStats: Set<String> = AvgSpec.DEFAULTS.map { it.label }.toSet(),
     val showLast5: Boolean = true,
@@ -90,6 +103,7 @@ class SettingsStore(context: Context) {
             keepScreenOn = p.getBoolean("keepScreenOn", d.keepScreenOn),
             confirmDelete = p.getBoolean("confirmDelete", d.confirmDelete),
             themeMode = enumOr(p.getString("themeMode", null), d.themeMode),
+            accent = p.getLong("accent", d.accent),
             shownStats = p.getStringSet("shownStats", null)?.toSet() ?: d.shownStats,
             showLast5 = p.getBoolean("showLast5", d.showLast5),
             showMean = p.getBoolean("showMean", d.showMean),
@@ -121,6 +135,7 @@ class SettingsStore(context: Context) {
             .putBoolean("keepScreenOn", s.keepScreenOn)
             .putBoolean("confirmDelete", s.confirmDelete)
             .putString("themeMode", s.themeMode.name)
+            .putLong("accent", s.accent)
             .putStringSet("shownStats", s.shownStats)
             .putBoolean("showLast5", s.showLast5)
             .putBoolean("showMean", s.showMean)

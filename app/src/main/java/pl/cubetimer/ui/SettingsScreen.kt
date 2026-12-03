@@ -2,7 +2,15 @@ package pl.cubetimer.ui
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import pl.cubetimer.data.ACCENTS
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -92,10 +100,22 @@ fun SettingsScreen(vm: MainViewModel) {
         Section("Wyświetlanie")
         SwitchRow("Pokazuj tysięczne części sekundy", "Np. 9.876 zamiast 9.87", s.decimals == 3) { v -> upd { it.copy(decimals = if (v) 3 else 2) } }
         SliderRow("Wielkość czasu: ${s.timerFontSp}", s.timerFontSp.toFloat(), 40f..120f, steps = 15) { v -> upd { it.copy(timerFontSp = v.roundToInt()) } }
-        SliderRow("Wielkość scrambla: ${s.scrambleFontSp}", s.scrambleFontSp.toFloat(), 10f..40f, steps = 14) { v -> upd { it.copy(scrambleFontSp = v.roundToInt()) } }
+        SliderRow("Wielkość scrambla: ${s.scrambleFontSp} (na ekranie timera: szczypnij dwoma palcami)", s.scrambleFontSp.toFloat(), 10f..44f, steps = 16) { v -> upd { it.copy(scrambleFontSp = v.roundToInt()) } }
         SwitchRow("Wizualizacja scrambla", null, s.showScrambleImage) { v -> upd { it.copy(showScrambleImage = v) }; if (v) vm.newScramble() }
         SwitchRow("Nie wygaszaj ekranu", null, s.keepScreenOn) { v -> upd { it.copy(keepScreenOn = v) } }
         SwitchRow("Pytaj przed usunięciem wyniku", null, s.confirmDelete) { v -> upd { it.copy(confirmDelete = v) } }
+        Text("Kolor akcentu", Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodyMedium)
+        FlowRow(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            ACCENTS.forEach { (_, argb) ->
+                val selected = s.accent == argb
+                Box(
+                    Modifier.size(40.dp).clip(CircleShape).background(Color(argb))
+                        .then(if (selected) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier)
+                        .clickable { upd { it.copy(accent = argb) } },
+                    contentAlignment = Alignment.Center,
+                ) { if (selected) Text("✓", color = Color.White) }
+            }
+        }
         Text("Motyw", Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodyMedium)
         ThemeMode.entries.forEach { m -> RadioRow(m.label, s.themeMode == m) { upd { it.copy(themeMode = m) } } }
 
@@ -111,7 +131,7 @@ fun SettingsScreen(vm: MainViewModel) {
             }
         }
         SwitchRow("Ostatnie 5 wyników", null, s.showLast5) { v -> upd { it.copy(showLast5 = v) } }
-        SwitchRow("Średnia ze wszystkich ułożeń", null, s.showMean) { v -> upd { it.copy(showMean = v) } }
+        SwitchRow("Średnia i odchylenie", null, s.showMean) { v -> upd { it.copy(showMean = v) } }
         SwitchRow("Liczba ułożeń", null, s.showCount) { v -> upd { it.copy(showCount = v) } }
         SwitchRow("Najlepszy wynik (sesja i aplikacja)", null, s.showBest) { v -> upd { it.copy(showBest = v) } }
         SwitchRow("Oficjalne wyniki WCA", null, s.showOfficial) { v -> upd { it.copy(showOfficial = v) } }

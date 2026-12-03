@@ -46,6 +46,15 @@ fun main(args: Array<String>) {
         check(r.size == vals.size && r.filterNotNull().minOrNull() == brute, "rolling ${spec.label}")
     }
 
+    // --- megaminx: każda linia kończy się U / U'
+    val mega = "R++ D-- R++ D-- R-- D++ R++ D-- R-- D++ U R++ D++ R-- D-- R++ D++ R-- D-- R-- D++ U' " +
+        "R-- D-- R-- D-- R++ D-- R-- D-- R++ D-- U'"
+    val ml = ScrambleFormat.megaminxLines(mega)
+    check(ml.size == 3 && ml.all { it.endsWith("U") || it.endsWith("U'") }, "megaminx lines $ml")
+    check(ScrambleFormat.megaminxLines(ml.joinToString("\n")) == ml, "megaminx newline input")
+    val st = Stats.summarize(listOf(e(10000), e(12000), e(14000)), emptyList())
+    check(st.deviation == 2000L, "deviation ${st.deviation}")
+
     // --- importy na prawdziwych plikach
     if (args.size >= 2) {
         val t0 = System.currentTimeMillis()
@@ -59,6 +68,13 @@ fun main(args: Array<String>) {
         val t1 = System.currentTimeMillis()
         val tw = Importers.parse(File(args[1]).readText())
         println("Cubic: ${tw.groups.size} grup, ${tw.totalSolves} ułożeń (${System.currentTimeMillis() - t1} ms)")
+        val megaGroup = tw.groups.first { it.suggestedEvent == "minx" }
+        var bad = 0
+        megaGroup.solves.forEach { s ->
+            val lines = ScrambleFormat.megaminxLines(s.scramble)
+            if (lines.size != 7 || !lines.all { it.endsWith("U") || it.endsWith("U'") }) bad++
+        }
+        println("Megaminx: ${megaGroup.solves.size} scrambli z pliku, nietypowych: $bad")
         tw.groups.forEach { g ->
             val t2 = System.currentTimeMillis()
             val st = Stats.summarize(g.solves.sortedBy { it.date }.map { TimeEntry(0, it.timeMs, it.penalty, it.date) }, AvgSpec.DEFAULTS)

@@ -183,6 +183,21 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val scramble: StateFlow<ScrambleState> = _scramble
     private var scrambleJob: Job? = null
 
+    /** Własny scramble wpisany ręcznie (np. z zawodów albo od kolegi). */
+    fun setCustomScramble(text: String) {
+        val t = text.trim()
+        if (t.isEmpty()) return
+        scrambleJob?.cancel()
+        val ev = event.value
+        _scramble.value = ScrambleState(text = t)
+        if (settings.value.showScrambleImage && ev.tnoodleKey != null) {
+            scrambleJob = viewModelScope.launch {
+                val bmp = scrambles.image(ev, t, 640)
+                if (bmp != null) _scramble.update { if (it.text == t) it.copy(image = bmp.asImageBitmap()) else it }
+            }
+        }
+    }
+
     fun newScramble() {
         scrambleJob?.cancel()
         scrambleJob = viewModelScope.launch {

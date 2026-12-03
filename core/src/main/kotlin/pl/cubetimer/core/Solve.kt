@@ -20,6 +20,7 @@ data class TimeEntry(
     val timeMs: Long,
     val penalty: Penalty,
     val date: Long,
+    val comment: String = "",
 ) {
     /** Czas do statystyk: z karą +2, a DNF = [DNF_VALUE]. */
     val effective: Long

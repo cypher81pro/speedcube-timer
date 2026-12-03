@@ -127,14 +127,14 @@ class CubeDatabase(context: Context) : SQLiteOpenHelper(context, "cubetimer.db",
     fun entries(event: String, sessionId: Long?): List<TimeEntry> {
         val out = ArrayList<TimeEntry>()
         val (sql, args) = if (sessionId != null) {
-            "SELECT id, time_ms, penalty, date FROM solves WHERE session_id = ? AND deleted = 0 ORDER BY date, id" to
+            "SELECT id, time_ms, penalty, date, comment FROM solves WHERE session_id = ? AND deleted = 0 ORDER BY date, id" to
                 arrayOf(sessionId.toString())
         } else {
-            "SELECT id, time_ms, penalty, date FROM solves WHERE event = ? AND deleted = 0 ORDER BY date, id" to
+            "SELECT id, time_ms, penalty, date, comment FROM solves WHERE event = ? AND deleted = 0 ORDER BY date, id" to
                 arrayOf(event)
         }
         readableDatabase.rawQuery(sql, args).use { c ->
-            while (c.moveToNext()) out += TimeEntry(c.getLong(0), c.getLong(1), Penalty.fromCode(c.getInt(2)), c.getLong(3))
+            while (c.moveToNext()) out += TimeEntry(c.getLong(0), c.getLong(1), Penalty.fromCode(c.getInt(2)), c.getLong(3), c.getString(4))
         }
         return out
     }

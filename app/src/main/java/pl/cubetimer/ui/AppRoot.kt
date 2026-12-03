@@ -1,31 +1,36 @@
 package pl.cubetimer.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.List
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -34,18 +39,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-private data class Tab(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
-
-private val tabs = listOf(
-    Tab("Timer", Icons.Filled.PlayArrow),
-    Tab("Wyniki", Icons.Filled.List),
-    Tab("Statystyki", Icons.Filled.Star),
-    Tab("Ustawienia", Icons.Filled.Settings),
-)
+private val tabIcons = listOf(CubeIcon.STOPWATCH, CubeIcon.LIST, CubeIcon.CHART)
 
 @Composable
 fun AppRoot(vm: MainViewModel) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
     val timer by vm.timer.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
     val busy by vm.busy.collectAsStateWithLifecycle()
@@ -58,33 +57,55 @@ fun AppRoot(vm: MainViewModel) {
         vm.clearMessage()
     }
 
-    val timerActive = tab == 0 && timer.phase != Phase.IDLE
+    val timerActive = !showSettings && tab == 0 && timer.phase != Phase.IDLE
     BackHandler(enabled = timerActive && timer.phase != Phase.RUNNING) { vm.cancelInspection() }
-    BackHandler(enabled = tab != 0 && !timerActive) { tab = 0 }
+    BackHandler(enabled = showSettings) { showSettings = false }
+    BackHandler(enabled = !showSettings && tab != 0) { tab = 0 }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
-            if (!timerActive) {
-                NavigationBar {
-                    tabs.forEachIndexed { i, t ->
-                        NavigationBarItem(
-                            selected = tab == i,
-                            onClick = { tab = i },
-                            icon = { Icon(t.icon, contentDescription = t.label) },
-                            label = { Text(t.label) },
-                        )
+            if (!timerActive && !showSettings) {
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().navigationBarsPadding().height(64.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        tabIcons.forEachIndexed { i, icon ->
+                            val color = if (tab == i) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            Box(
+                                Modifier.weight(1f).height(64.dp).clickable { tab = i },
+                                contentAlignment = Alignment.Center,
+                            ) { CubeIconView(icon, color, 30.dp) }
+                        }
                     }
                 }
             }
         },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
-            when (tab) {
-                0 -> TimerScreen(vm)
-                1 -> ResultsScreen(vm)
-                2 -> StatsScreen(vm)
-                else -> SettingsScreen(vm)
+            if (showSettings) {
+                Column(Modifier.fillMaxSize()) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(4.dp)) {
+                        IconButton(onClick = { showSettings = false }) {
+                            Icon(Icons.Filled.ArrowBack, contentDescription = "Wróć", tint = MaterialTheme.colorScheme.primary)
+                        }
+                        Text("Ustawienia", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+                    }
+                    SettingsScreen(vm)
+                }
+            } else {
+                val open = { showSettings = true }
+                when (tab) {
+                    0 -> TimerScreen(vm, open)
+                    1 -> ResultsScreen(vm, open)
+                    else -> StatsScreen(vm, open)
+                }
             }
         }
     }
